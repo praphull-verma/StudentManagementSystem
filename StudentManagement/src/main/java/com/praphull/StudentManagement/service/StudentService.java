@@ -2,6 +2,7 @@ package com.praphull.StudentManagement.service;
 
 import com.praphull.StudentManagement.dto.StudentRequestDto;
 import com.praphull.StudentManagement.dto.StudentResponseDto;
+import com.praphull.StudentManagement.dto.UpdateStudentRequestDto;
 import com.praphull.StudentManagement.dto.UpdateStudentResponseDto;
 import com.praphull.StudentManagement.entity.Student;
 import com.praphull.StudentManagement.repository.StudentRepository;
@@ -31,6 +32,9 @@ public class StudentService {
 
     public StudentResponseDto addStudent(StudentRequestDto requestDto){
         Student student = mapToEntity(requestDto);
+        student.setCreatedAt(LocalDateTime.now());
+        student.setUpdatedAt(LocalDateTime.now());
+
         Student savedStudent = studentRepository.save(student);
         return mapToResponseDto(savedStudent);
 
@@ -53,7 +57,7 @@ public class StudentService {
 
     }
 
-    public UpdateStudentResponseDto updateStudent(StudentRequestDto studentReq, Long id){
+    public UpdateStudentResponseDto updateStudent(UpdateStudentRequestDto studentReq, Long id){
 
         Optional<Student> existingStudent =
                 studentRepository.findById(id);
@@ -69,7 +73,8 @@ public class StudentService {
         studentToSave.setSubject(studentReq.getSubject());
         studentToSave.setUpdatedAt(LocalDateTime.now());
 
-        Student savedStudent = studentRepository.save(studentToSave);
+        Student savedStudent = studentRepository.
+                save(studentToSave);
         return mapToUpdateDto(savedStudent);
     }
 

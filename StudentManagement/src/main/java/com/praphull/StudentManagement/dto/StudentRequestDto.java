@@ -1,11 +1,21 @@
 package com.praphull.StudentManagement.dto;
 
+import jakarta.validation.constraints.*;
+
 import java.time.LocalDateTime;
 
 public class StudentRequestDto {
+    @NotBlank
     private String name;
+
+    @Email
     private String email;
-    private int rollNo;
+
+    @NotNull
+    @Positive
+    private Integer rollNo;
+
+    @NotBlank
     private String subject;
 
 

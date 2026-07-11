@@ -4,8 +4,8 @@ import com.praphull.StudentManagement.dto.StudentRequestDto;
 import com.praphull.StudentManagement.dto.StudentResponseDto;
 import com.praphull.StudentManagement.dto.UpdateStudentRequestDto;
 import com.praphull.StudentManagement.dto.UpdateStudentResponseDto;
-import com.praphull.StudentManagement.entity.Student;
 import com.praphull.StudentManagement.service.StudentService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -28,7 +28,7 @@ public class StudentController {
     }
 
     @PostMapping
-    public ResponseEntity<StudentResponseDto> addStudent(@RequestBody StudentRequestDto student) {
+    public ResponseEntity<StudentResponseDto> addStudent(@RequestBody @Valid StudentRequestDto student) {
         StudentResponseDto studentAdded = studentService.addStudent(student);
         return ResponseEntity.
                 status(HttpStatus.CREATED).
@@ -52,11 +52,10 @@ public class StudentController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<UpdateStudentResponseDto> updateStudent(@RequestBody StudentRequestDto studentReq, @PathVariable Long id) {
+    public ResponseEntity<UpdateStudentResponseDto> updateStudent(@RequestBody @Valid UpdateStudentRequestDto studentReq, @PathVariable Long id) {
 
         UpdateStudentResponseDto studentResp =
                 studentService.updateStudent(studentReq,id);
-
 
 
         return ResponseEntity.
