@@ -1,39 +1,57 @@
 package com.praphull.StudentManagement.service;
 
+import com.praphull.StudentManagement.StudentManagementApplication;
 import com.praphull.StudentManagement.dto.StudentRequestDto;
 import com.praphull.StudentManagement.dto.StudentResponseDto;
 import com.praphull.StudentManagement.dto.UpdateStudentRequestDto;
 import com.praphull.StudentManagement.dto.UpdateStudentResponseDto;
 import com.praphull.StudentManagement.entity.Student;
+import com.praphull.StudentManagement.exception.DuplicateResourceException;
+import com.praphull.StudentManagement.exception.ResourceNotFoundException;
 import com.praphull.StudentManagement.repository.StudentRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+
 @Service
 public class StudentService {
     private StudentRepository studentRepository;
-    public StudentService(StudentRepository studentRepository){
+
+    public StudentService(StudentRepository studentRepository) {
         this.studentRepository = studentRepository;
     }
 
     public StudentResponseDto getStudentById(Long id) {
 
-        Optional<Student> studentToGet = studentRepository.findById(id);
-        /*if(studentToGet.isEmpty()){
-            return null;
-        }
-        return mapToResponseDto(studentToGet.get());
-        */
-        return studentToGet.map(this::mapToResponseDto).orElse(null);
+        Student studentResponse = studentRepository.
+                findById(id).
+                orElseThrow(() ->
+                        new ResourceNotFoundException("Student with id " + id +" not found"));
+
+        return mapToResponseDto(studentResponse);
+
+
+//        Optional<Student> studentToGet = studentRepository.findById(id);
+////        if(studentToGet.isEmpty()){
+////            return null;
+////        }
+////        return mapToResponseDto(studentToGet.get());
+////
+////        return studentToGet.map(this::mapToResponseDto).orElse(null);
+//        return mapToResponseDto(studentToGet.get());
+
+
 
     }
 
-    public StudentResponseDto addStudent(StudentRequestDto requestDto){
+    public StudentResponseDto addStudent(StudentRequestDto requestDto) {
         Student student = mapToEntity(requestDto);
-        student.setCreatedAt(LocalDateTime.now());
-        student.setUpdatedAt(LocalDateTime.now());
+
+        if(emailExist(student)){
+            throw new DuplicateResourceException("Student with "+student.getEmail()+" already exists.");
+        }
 
         Student savedStudent = studentRepository.save(student);
         return mapToResponseDto(savedStudent);
@@ -48,33 +66,33 @@ public class StudentService {
                 .toList();
     }
 
-    public boolean deleteStudentById(Long id) {
-        if(studentRepository.existsById(id)){
-            studentRepository.deleteById(id);
-            return true;
-        }
-        return false;
+    public void deleteStudentById(Long id) {
+     Student studentToBeDeleted = studentRepository
+             .findById(id)
+             .orElseThrow(() -> new ResourceNotFoundException("Student with "+ id + " not found."));
+     studentRepository.delete(studentToBeDeleted);
 
     }
 
-    public UpdateStudentResponseDto updateStudent(UpdateStudentRequestDto studentReq, Long id){
+    public UpdateStudentResponseDto updateStudent(UpdateStudentRequestDto studentReq, Long id) {
 
-        Optional<Student> existingStudent =
-                studentRepository.findById(id);
+        Student existingStudent =
+                studentRepository.findById(id)
+                        .orElseThrow(() ->
+                                new ResourceNotFoundException("Student with "+
+                                        id +
+                                        " not found"));
 
-        if(existingStudent.isEmpty()) {
-            return null;
-        }
 
-        Student studentToSave = existingStudent.get();
 
-        studentToSave.setName(studentReq.getName());
-        studentToSave.setRollNo(studentReq.getRollNo());
-        studentToSave.setSubject(studentReq.getSubject());
-        studentToSave.setUpdatedAt(LocalDateTime.now());
+
+        existingStudent.setName(studentReq.getName());
+        existingStudent.setRollNo(studentReq.getRollNo());
+        existingStudent.setSubject(studentReq.getSubject());
+        existingStudent.setUpdatedAt(LocalDateTime.now());
 
         Student savedStudent = studentRepository.
-                save(studentToSave);
+                save(existingStudent);
         return mapToUpdateDto(savedStudent);
     }
 
@@ -87,11 +105,12 @@ public class StudentService {
         student.setCreatedAt(LocalDateTime.now());
         student.setUpdatedAt(LocalDateTime.now());
 
+
         return student;
 
     }
 
-    private StudentResponseDto mapToResponseDto(Student studentResponse){
+    private StudentResponseDto mapToResponseDto(Student studentResponse) {
         StudentResponseDto responseDto = new StudentResponseDto();
         responseDto.setName(studentResponse.getName());
         responseDto.setEmail(studentResponse.getEmail());
@@ -104,7 +123,7 @@ public class StudentService {
 
     }
 
-    private UpdateStudentResponseDto mapToUpdateDto(Student student){
+    private UpdateStudentResponseDto mapToUpdateDto(Student student) {
 
         UpdateStudentResponseDto createStudentResponseDto = new UpdateStudentResponseDto();
         createStudentResponseDto.setName(student.getName());
@@ -118,6 +137,11 @@ public class StudentService {
         return createStudentResponseDto;
     }
 
+
+    //Not a good method for millions of emails.
+    private boolean emailExist(Student student){
+        return studentRepository.existsByEmail(student.getEmail());
+    }
 
 
 }

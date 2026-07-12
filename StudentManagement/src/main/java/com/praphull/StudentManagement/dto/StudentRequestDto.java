@@ -5,17 +5,18 @@ import jakarta.validation.constraints.*;
 import java.time.LocalDateTime;
 
 public class StudentRequestDto {
-    @NotBlank
+    @NotBlank(message = "Name cannot be blank")
     private String name;
 
-    @Email
+    @Email(message = "Email format is not correct.")
+    @NotBlank(message = "Email can not be blank.")
     private String email;
 
-    @NotNull
-    @Positive
+    @NotNull(message = "Roll Number cannot be null.")
+    @Positive(message = "Roll Number must be positive.")
     private Integer rollNo;
 
-    @NotBlank
+    @NotBlank(message = "Subject cannot be blank.")
     private String subject;
 
 

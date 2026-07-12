@@ -4,6 +4,7 @@ import com.praphull.StudentManagement.dto.StudentRequestDto;
 import com.praphull.StudentManagement.dto.StudentResponseDto;
 import com.praphull.StudentManagement.dto.UpdateStudentRequestDto;
 import com.praphull.StudentManagement.dto.UpdateStudentResponseDto;
+import com.praphull.StudentManagement.entity.Student;
 import com.praphull.StudentManagement.service.StudentService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -23,6 +24,7 @@ public class StudentController {
 
     @GetMapping("/{id}")
     public ResponseEntity<StudentResponseDto> getStudent(@PathVariable Long id) {
+        
         StudentResponseDto student = studentService.getStudentById(id);
         return ResponseEntity.status(HttpStatus.OK).body(student);
     }
@@ -44,11 +46,9 @@ public class StudentController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<String> deleteStudent(@PathVariable Long id) {
-        boolean studentDeleted = studentService.deleteStudentById(id);
-        if (studentDeleted) {
-            return ResponseEntity.status(HttpStatus.OK).body("Deleted successfully.");
-        }
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Student not found.");
+         studentService.deleteStudentById(id);
+
+        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
     }
 
     @PutMapping("/{id}")
